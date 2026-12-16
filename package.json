@@ -1,0 +1,20 @@
+{
+  "name": "gaapi",
+  "version": "1.0.0",
+  "description": "Sistema de control de asistencia para estudiantes en prácticas clínicas hospitalarias, con roles (administrador, docente, estudiante), reglas institucionales de calificación por asistencia, y arquitectura preparada para modo offline con sincronización automática.",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "dev": "serve src",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "serve": "^14.2.6"
+  }
+}

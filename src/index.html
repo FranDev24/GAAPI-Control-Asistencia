@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAAPI — Control de Asistencia Universidad Mariana</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/login.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/loader.css">
+</head>
+<body>
+
+<!-- ===================== SPLASH DE ARRANQUE ===================== -->
+<!-- ⚠️ NOMBRE DE LA APP: se pinta por JS desde APP.NOMBRE (core/config.js).
+     Cuando tengan el logo, reemplacen el <span id="splashBrandText"> por
+     <img src="..." class="splash-logo-img"> y ya. -->
+<div id="splashScreen" class="splash-screen">
+  <div class="loader">
+    <div class="box"><div class="splash-logo"><span id="splashBrandText" class="splash-brand-text">GAAPI</span></div></div>
+    <div class="box"></div>
+    <div class="box"></div>
+    <div class="box"></div>
+    <div class="box"></div>
+  </div>
+  <span class="splash-tagline">Cargando sistema de control de asistencia…</span>
+</div>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="loginScreen" class="login-screen" style="display:none;">
+  <div class="login-brand">
+    <div class="login-brand-overlay"></div>
+    <div class="login-brand-content">
+      <div class="login-logo">
+        <img src="../public/icons/escudo-universidad-mariana.jpg" alt="Escudo Universidad Mariana" class="login-logo-img">
+        <span>GAAPI · Universidad Mariana</span>
+      </div>
+      <h1>Sistema de Control de<br>Asistencia — Prácticas Clínicas</h1>
+      <p>Gestión eficiente y transparente de la asistencia de estudiantes en rotación clínica hospitalaria.</p>
+      <div class="login-stats">
+        <div class="login-stat"><strong id="loginStatEstudiantes">0</strong><span>Estudiantes activos</span></div>
+        <div class="login-stat"><strong id="loginStatInstituciones">0</strong><span>Instituciones convenio</span></div>
+        <div class="login-stat"><strong id="loginStatAsistencia">0%</strong><span>Asistencia promedio</span></div>
+        <div class="login-stat"><strong id="loginStatReportes">0</strong><span>Reportes generados</span></div>
+      </div>
+      <span class="login-footer-note">© 2026 Universidad Mariana — Todos los derechos reservados.<br>Desarrollado por <strong>Franchesco David Benavides Muñoz</strong> — Developer | Ingeniero de Software | Tecnólogo en Radiología</span>
+    </div>
+  </div>
+  <div class="login-form-panel">
+    <form class="login-card" id="loginForm" autocomplete="off">
+      <h2>Iniciar sesión</h2>
+      <p class="login-sub">Ingresa tus credenciales para acceder a GAAPI</p>
+      <label for="loginUsuario">Usuario</label>
+      <input type="text" id="loginUsuario" placeholder="Nombre de usuario" required>
+      <label for="loginPassword">Contraseña</label>
+      <input type="password" id="loginPassword" placeholder="Contraseña" required>
+      <span id="loginError" class="login-error"></span>
+      <button type="submit" class="btn-neon btn-block">Ingresar al sistema</button>
+      <div class="login-demo">
+        <strong>Credenciales de demostración</strong>
+        <div><span>admin / admin123</span><em>Administrador</em></div>
+        <div><span>jnarvaez / doc123</span><em>Docente / Tutor</em></div>
+        <div><span>fbenavides / est123</span><em>Estudiante</em></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== APLICACIÓN ===================== -->
+<div class="app-layout" id="appLayout" style="display:none;">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo-icon"><img src="../public/icons/escudo-universidad-mariana.jpg" alt="GAAPI" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="sidebar-brand-text"><span class="sidebar-subtitle">Sistema</span><span class="sidebar-title">GAAPI</span></div>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item active" data-target="vista-inicio"><a href="#" data-ir="vista-inicio">🏠 <span>Inicio</span></a></li>
+      <li class="sidebar-nav-item" data-target="vista-asistencia"><a href="#" data-ir="vista-asistencia">📋 <span>Asistencia</span></a></li>
+      <li class="sidebar-nav-item" data-target="vista-calendario" data-requiere="gestionarCalendario"><a href="#" data-ir="vista-calendario">📅 <span>Calendario</span></a></li>
+      <li class="sidebar-nav-item" data-target="vista-reportes" data-requiere="exportar"><a href="#" data-ir="vista-reportes">📊 <span>Reportes</span></a></li>
+      <li class="sidebar-nav-item" data-target="vista-usuarios" data-requiere="crearUsuario"><a href="#" data-ir="vista-usuarios">👥 <span>Usuarios</span></a></li>
+      <li class="sidebar-nav-item" data-target="vista-configuracion" data-requiere="verConfiguracion" style="margin-top:auto;"><a href="#" data-ir="vista-configuracion">⚙️ <span>Configuración</span></a></li>
+      <li class="sidebar-nav-item sidebar-logout"><a href="#" id="btnLogout">↩ <span>Cerrar sesión</span></a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content-wrapper">
+    <div class="topbar">
+      <span id="topbarFecha" class="topbar-date"></span>
+      <div class="topbar-actions">
+        <span class="conn-badge online" id="connBadge"><span class="dot"></span>En línea</span>
+        <label class="theme-switch" title="Modo día / noche">
+          <input id="themeSwitch" type="checkbox">
+          <span class="theme-slider"></span>
+          <span class="theme-decoration"></span>
+        </label>
+        <button class="bell-btn" id="btnCampana" title="Notificaciones">🔔<span class="bell-dot" id="bellDot"></span></button>
+        <div class="topbar-user">
+          <div class="avatar-circle" id="topbarAvatar">--</div>
+          <div class="topbar-user-text"><strong id="topbarUserName">—</strong><span id="topbarUserRole">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INICIO -->
+    <div id="vista-inicio" class="vista-seccion">
+      <div class="header-top-bar"><div><h2 class="main-title">Panel de Control</h2><p class="header-sub">GAAPI · Universidad Mariana</p></div></div>
+      <div class="banner-hero"><h3>Bienvenido, <span id="bienvenidaNombre">—</span></h3><p>Resumen general del sistema de control de asistencia.</p></div>
+      <div class="dashboard-grid">
+        <div class="stat-card" style="border-left-color:#3b82f6;"><span class="stat-label">TOTAL ESTUDIANTES</span><h3 id="statTotalEstudiantes">0</h3></div>
+        <div class="stat-card" style="border-left-color:#10b981;"><span class="stat-label">ASISTENCIA PROMEDIO</span><h3 id="statAsistenciaPromedio">0%</h3></div>
+        <div class="stat-card" style="border-left-color:#ef4444;"><span class="stat-label">EN RIESGO ACADÉMICO</span><h3 id="statInhabilitados">0</h3></div>
+      </div>
+    </div>
+
+    <!-- ASISTENCIA -->
+    <div id="vista-asistencia" class="vista-seccion" style="display:none;">
+      <div class="header-top-bar"><div><h2 class="main-title">Control de Asistencia</h2><p class="header-sub">Según reglas institucionales (P/T/J/I/N)</p></div></div>
+      <div id="asistenciaContenido"></div>
+    </div>
+
+    <!-- CALENDARIO -->
+    <div id="vista-calendario" class="vista-seccion" style="display:none;">
+      <div class="header-top-bar"><div><h2 class="main-title">Calendario y Listas</h2><p class="header-sub">Institución → Servicio → Estudiante</p></div></div>
+      <div id="calendarioContenido"></div>
+    </div>
+
+    <!-- REPORTES -->
+    <div id="vista-reportes" class="vista-seccion" style="display:none;">
+      <div class="header-top-bar"><div><h2 class="main-title">Reportes</h2><p class="header-sub">Exportación en PDF / Excel</p></div></div>
+      <div class="panel-card">
+        <h3>Generar nuevo reporte</h3>
+        <div class="filters-grid">
+          <div><label>Tipo de reporte</label>
+            <select id="reporteTipo" class="hospital-input">
+              <option value="Asistencia General">Asistencia general</option>
+              <option value="Inhabilitados">En riesgo / reprobados</option>
+            </select>
+          </div>
+          <div><label>Formato</label>
+            <div style="display:flex; background:var(--background-app); padding:4px; border-radius:var(--radius-sm); border:1px solid var(--border-color);">
+              <button type="button" id="btnFormatPdf" class="btn-neon btn-sm active" style="flex:1;background:var(--primary-color-light);">PDF</button>
+              <button type="button" id="btnFormatExcel" class="btn-neon btn-sm" style="flex:1;background:transparent;color:var(--text-main);">Excel</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;"><button class="btn-neon" id="btnGenerarReporte">Generar reporte</button></div>
+      </div>
+      <div class="panel-card"><h3>Reportes generados</h3><div id="listaReportes" class="reports-list"></div></div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div id="vista-usuarios" class="vista-seccion" style="display:none;">
+      <div class="header-top-bar">
+        <div><h2 class="main-title">Gestión de Usuarios</h2><p class="header-sub">Estudiantes, docentes y administradores</p></div>
+        <button class="btn-neon" id="btnAgregarUsuario">+ Agregar usuario</button>
+      </div>
+      <div class="tabs-row">
+        <button class="tab-user-btn active" data-rol="estudiante">Estudiantes</button>
+        <button class="tab-user-btn" data-rol="docente">Docentes / Tutores</button>
+        <button class="tab-user-btn" data-rol="administrador">Administradores</button>
+      </div>
+      <div style="margin-bottom:1.2rem;"><input type="text" id="buscadorUsuarios" placeholder="Buscar por nombre, correo o código..." class="hospital-input" style="width:100%;"></div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th style="text-align:left;">Nombre</th><th>Código</th><th>Área</th><th>Correo</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
+          <tbody id="tablaUsuariosBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CONFIGURACIÓN -->
+    <div id="vista-configuracion" class="vista-seccion" style="display:none;">
+      <div class="header-top-bar"><div><h2 class="main-title">Configuración</h2><p class="header-sub">Reglas generales del sistema</p></div></div>
+      <div class="panel-card">
+        <h3>Reglas de asistencia</h3>
+        <div class="filters-grid">
+          <div><label>Tardanzas que equivalen a 1 falta</label><input type="number" id="cfgTardanzasPorFalta" class="hospital-input"></div>
+          <div><label>Aviso al estudiante desde (faltas injustificadas)</label><input type="number" id="cfgUmbralAlerta" class="hospital-input"></div>
+          <div><label>Nombre de la institución</label><input type="text" id="cfgNombreInstitucion" class="hospital-input"></div>
+          <div><label>Período académico</label><input type="text" id="cfgPeriodo" class="hospital-input"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;"><button class="btn-neon" id="btnGuardarConfig">✓ Guardar configuración</button></div>
+      </div>
+      <p class="footer-note">© 2026 Universidad Mariana — GAAPI · Desarrollado por Franchesco David Benavides Muñoz</p>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL USUARIO -->
+<div id="modalUsuario" class="modal-overlay" style="display:none;">
+  <div class="modal-box">
+    <h3 id="modalUsuarioTitulo">Agregar usuario</h3>
+    <label>Nombre completo</label><input type="text" id="modalNombre" class="hospital-input">
+    <label>Usuario (login)</label><input type="text" id="modalUsername" class="hospital-input">
+    <label>Código</label><input type="text" id="modalCodigo" class="hospital-input">
+    <label>Correo institucional</label><input type="text" id="modalEmail" class="hospital-input">
+    <label>Rol</label>
+    <select id="modalRol" class="hospital-input">
+      <option value="estudiante">Estudiante</option>
+      <option value="docente">Docente / Tutor</option>
+      <option value="administrador">Administrador</option>
+    </select>
+    <label>Institución</label><input type="text" id="modalInstitucion" class="hospital-input">
+    <label>Servicio</label><input type="text" id="modalServicio" class="hospital-input">
+    <div id="modalPermisosCompletosWrap" style="display:none;" class="toggle-row">
+      <div><strong>Permisos ampliados</strong><p>Permite a este docente editar/eliminar a otros docentes (nunca a administradores).</p></div>
+      <label class="toggle-switch"><input type="checkbox" id="modalPermisosCompletos"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-neon" style="background:#64748b;" id="btnCancelarModal">Cancelar</button>
+      <button class="btn-neon" id="btnGuardarModal">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
